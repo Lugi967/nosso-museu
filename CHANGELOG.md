@@ -12,6 +12,7 @@
 - Sala de jogos com Xbox e PC; restaurante Tortugo propositalmente encardido.
 - Frente da casa amarela refeita: portão de chapa, muro, árvore na calçada e vizinhos.
 - Carro do Tortugo e da casa trocado por um hatch preto.
+- Incluídos os geradores da arte (`arte/`), capturas, vídeo e guias para continuar o jogo e publicar na web (`docs/`).
 - Quadros na proporção das fotos, sem faixas pretas, e passagem fluida entre as salas.
 
 As próximas melhorias podem ser registradas aqui com a data e uma descrição curta.

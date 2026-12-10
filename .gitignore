@@ -15,3 +15,5 @@
 .env.*
 *.pem
 *.key
+__pycache__/
+/web/
