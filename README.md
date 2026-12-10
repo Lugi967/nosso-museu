@@ -12,7 +12,7 @@ Um presente de 3 anos de namoro: um passeio pelas nossas histórias, feito em **
    ```
 3. Importe `jogo-museu/project.godot` no Godot e pressione **F5**.
 
-No Windows, `JOGAR.bat` abre o jogo e `ABRIR-NO-GODOT.bat` abre o editor. Eles procuram o Godot em `ferramentas/godot/Godot_v4.5.1-stable_win64.exe` ou pelo comando `godot` no PATH. O executável do Godot não faz parte deste repositório.
+No Windows, `JOGAR.bat` atualiza, prepara as imagens e abre o jogo, e `ABRIR-NO-GODOT.bat` abre o editor. Eles procuram o Godot em `ferramentas/godot/Godot_v4.5.1-stable_win64.exe` ou pelo comando `godot` no PATH. O executável do Godot não faz parte deste repositório.
 
 **Controles:** WASD/setas para andar, Shift para correr, E/Enter para interagir, Esc para fechar mensagens, H para ajuda e F11 para tela cheia.
 

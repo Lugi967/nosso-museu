@@ -12,4 +12,6 @@ if not exist "%MUSEU_GODOT%" (
   )
   set "MUSEU_GODOT=godot"
 )
+echo Preparando as imagens do jogo...
+start "" /wait "%MUSEU_GODOT%" --headless --path "%~dp0jogo-museu" --import
 start "Nosso Museu" "%MUSEU_GODOT%" --path "%~dp0jogo-museu" --log-file "res://jogo.log"
