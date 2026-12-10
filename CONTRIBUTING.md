@@ -13,7 +13,7 @@ Descreva o que mudou, como testou e inclua capturas quando houver mudanças visu
 
 ## Integração automática
 
-Uma varredura automática procura PRs abertos a cada 15 minutos e solicita a importação e o smoke test do Godot em um ambiente temporário sem segredos e com token somente de leitura. O workflow confiável vem da branch principal e recebe o SHA exato do PR como parâmetro; isso também permite validar forks novos sem aprovação manual de execução. Um workflow separado, que não executa código do PR, integra o SHA validado quando os testes terminam com sucesso.
+Uma varredura automática procura PRs abertos a cada 15 minutos e solicita a importação e o smoke test do Godot em um ambiente temporário sem segredos e com token somente de leitura. O workflow confiável vem da branch principal e recebe o SHA exato do PR como parâmetro; isso também permite validar forks novos sem aprovação manual de execução. Um job separado em outro ambiente, que não executa código do PR, integra o SHA validado quando os testes terminam com sucesso. A varredura também retenta a integração de PRs já validados.
 
 PRs de qualquer autor participam desse fluxo. Não há aprovação humana obrigatória. PRs em rascunho, com conflitos ou com falhas ficam abertos para correção. Atualizar a branch dispara outra validação. As configurações do GitHub ou limites do serviço podem interromper a automação; nesses casos, consulte a aba Actions.
 

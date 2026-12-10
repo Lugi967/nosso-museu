@@ -44,3 +44,40 @@ jobs:
           set -o pipefail
           Godot_v4.5.1-stable_linux.x86_64 --headless --path jogo-museu -- --smoke-test 2>&1 | tee "$RUNNER_TEMP/smoke-test.log"
           grep -q 'SMOKE_TEST_OK' "$RUNNER_TEMP/smoke-test.log"
+
+  merge:
+    needs: validate
+    if: inputs.pr != '' && inputs.head_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Runner novo, sem checkout, outputs ou artifacts do codigo testado.
+      - uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ inputs.pr }}
+          VALIDATED_SHA: ${{ inputs.head_sha }}
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pull_number = Number(process.env.PR_NUMBER);
+            const sha = process.env.VALIDATED_SHA;
+            if (!Number.isSafeInteger(pull_number) || !/^[a-f0-9]{40}$/.test(sha)) {
+              throw new Error('Numero ou SHA invalido.');
+            }
+            const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number });
+            if (pr.state !== 'open' || pr.draft || pr.base.ref !== 'main' || pr.head.sha !== sha) {
+              core.info('PR mudou ou nao esta pronto; nenhuma integracao realizada.');
+              return;
+            }
+            try {
+              const { data } = await github.rest.pulls.merge({ owner, repo, pull_number, sha, merge_method: 'squash' });
+              if (!data.merged) throw new Error(data.message);
+              core.info(`PR #${pull_number} integrado automaticamente: ${sha}`);
+            } catch (error) {
+              if ([405, 409, 422].includes(error.status)) {
+                core.warning(`PR aguarda resolucao: ${error.message}`);
+              } else throw error;
+            }
