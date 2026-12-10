@@ -9,7 +9,8 @@
 - Redesenhados todos os personagens e os 12 cenários em pixel art, com animação quadro a quadro, profundidade, luz com relevo e sombras.
 - Entrada do museu mantida no desenho original, agora com peças que passam na frente do personagem.
 - Cinema renovado: fachada, corredor com pôster da Capitã Marvel e sala com poltronas novas e facho do projetor.
-- Sala de jogos com PS5, Xbox e PC; restaurante Tortugo propositalmente encardido.
+- Sala de jogos com Xbox e PC; restaurante Tortugo propositalmente encardido.
+- Frente da casa amarela refeita: portão de chapa, muro, árvore na calçada e vizinhos.
 - Carro do Tortugo e da casa trocado por um hatch preto.
 - Quadros na proporção das fotos, sem faixas pretas, e passagem fluida entre as salas.
 

@@ -94,7 +94,7 @@ var maps := {
 	"home": {
 		"spawn":Vector2(0.08,0.87),
 		"areas":[Rect2(0.01,0.665,0.98,0.23),Rect2(0.01,0.597,0.98,0.068)],
-		"blocked":[[Vector2(0.76,0.597),Vector2(0.83,0.597),Vector2(0.83,0.637),Vector2(0.76,0.637)]],
+		"blocked":[[Vector2(0.575,0.597),Vector2(0.645,0.597),Vector2(0.645,0.637),Vector2(0.575,0.637)]],
 		"actions":[{"at":Vector2(0.04,0.78),"label":"Voltar à praça do Tortugo","target":"tortugo","spawn":Vector2(0.92,0.615)}]
 	},
 	"restaurant": {
