@@ -1,12 +1,55 @@
 extends Node2D
-## Visitantes e um casal de mãos dadas que percorre as duas salas em loop.
+## Público do cinema e um casal que percorre as duas salas em loop.
 
+const PeopleScale = preload("res://scripts/people_scale.gd")
+const Person = preload("res://scripts/character_sprite.gd")
 const LOOP_SECONDS := 46.0
 const SEAT_ROWS := [0.397,0.471,0.545,0.619,0.693,0.779,0.866]
 const COUPLE_SEATS := [Vector2(0.299,0.397),Vector2(0.3564,0.397)]
+const VISITORS := [Vector2(0.20,0.745),Vector2(0.46,0.745),Vector2(0.63,0.745),Vector2(0.90,0.72)]
+const REACTIONS := ["laugh","surprised","happy","clap","love"]
 var room := ""
 var map_size := Vector2.ONE
 var elapsed := 0.0
+var couple: Array[Node2D] = []
+var visitors: Array[Node2D] = []
+var audience: Array[Node2D] = []
+
+func _person(parent: Node2D, who: String) -> Node2D:
+	var person := Person.new()
+	person.who = who
+	parent.add_child(person)
+	person.hide()
+	return person
+
+func setup(parent: Node2D) -> void:
+	for who in ["ele","ela"]:
+		couple.append(_person(parent,who))
+		couple[-1].snack = true
+	for i in range(VISITORS.size()):
+		visitors.append(_person(parent,"p%d" % (i*3)))
+	for i in range(audience_positions().size()):
+		audience.append(_person(parent,"p%d" % ((i*7+i/10)%10)))
+		audience[-1].seated = true
+		audience[-1].snack = i%3 == 0
+
+func update_couple() -> void:
+	var state := couple_state(elapsed)
+	var before := couple_state(elapsed-0.05)
+	for index in range(couple.size()):
+		var person = couple[index]
+		var side := -1.0 if index == 0 else 1.0
+		person.visible = state.room == room
+		person.walking = state.walking
+		person.seated = state.seated
+		if state.seated:
+			person.position = COUPLE_SEATS[index]*map_size
+			person.facing = Vector2.DOWN
+		else:
+			person.position = state.at*map_size+Vector2(side*person.height()*0.36,0)
+			if before.room == state.room:
+				person.facing = (state.at-before.at)*map_size
+		person.queue_redraw()
 
 func couple_state(time: float) -> Dictionary:
 	var t := fposmod(time,LOOP_SECONDS)
@@ -37,86 +80,18 @@ func set_room(id: String, size: Vector2) -> void:
 	map_size = size
 	visible = room in ["cinema_hall","theater"]
 	set_process(visible)
-	queue_redraw()
+	for i in range(visitors.size()):
+		visitors[i].visible = room == "cinema_hall"
+		visitors[i].position = VISITORS[i]*map_size
+		visitors[i].facing = [Vector2.UP,Vector2.RIGHT,Vector2.LEFT,Vector2.DOWN][i]
+	var seats := audience_positions()
+	for i in range(audience.size()):
+		audience[i].visible = room == "theater"
+		audience[i].position = seats[i]*map_size
+	update_couple()
 
 func _process(delta: float) -> void:
 	elapsed = fposmod(elapsed+delta,LOOP_SECONDS)
-	queue_redraw()
-
-func _r(x: float,y: float,w: float,h: float,color: Color) -> void:
-	draw_rect(Rect2(x,y,w,h),color)
-
-func _person(skin: Color, hair: Color, shirt: Color, blonde: bool, beard: bool, walking: bool, seated: bool = false, striped: bool = false, black_outfit: bool = false) -> void:
-	var step := sin(elapsed*13.0) if walking else 0.0
-	_r(-6,-1,12,2,Color(0,0,0,0.22))
-	var pants := Color("17171e") if black_outfit else Color("32374f")
-	_r(-4,-6+step,3,5,pants)
-	_r(1,-6-step,3,5,pants)
-	_r(-4,-1+step,3,1,Color("302730"))
-	_r(1,-1-step,3,1,Color("302730"))
-	_r(-4,-12,8,6,shirt)
-	if blonde:
-		_r(-5,-18,10,9,hair.darkened(0.12))
-		_r(-5,-7,10,2,shirt)
-	_r(-4,-19,8,3,hair)
-	_r(-5,-18,10,3,hair)
-	_r(-4,-16,8,5,skin)
-	_r(-3,-15,1,1,Color("448ed1") if blonde else Color("272532"))
-	_r(2,-15,1,1,Color("448ed1") if blonde else Color("272532"))
-	if beard:
-		_r(-4,-13,2,2,hair)
-		_r(2,-13,2,2,hair)
-		_r(-3,-12,6,2,hair)
-	else:
-		_r(-1,-12,2,1,Color("b56571"))
-	_r(-6,-11,2,4,skin)
-	_r(4,-11,2,4,skin)
-	if seated:
-		_r(-4,-6,8,3,pants)
-	if striped:
-		# Vestido com listras horizontais pretas e brancas, inclusive na saia.
-		_r(-4,-12,8,6,Color("eeeeed"))
-		_r(-5,-6,10,3,Color("eeeeed"))
-		for y in [-11,-8,-5]:
-			_r(-4 if y < -6 else -5,y,8 if y < -6 else 10,1,Color("202026"))
-
-func _popcorn(x: float) -> void:
-	_r(x-3,-11,7,7,Color("fff0d9"))
-	_r(x-3,-11,2,7,Color("dc3d42"))
-	_r(x+1,-11,2,7,Color("dc3d42"))
-	_r(x-4,-12,9,2,Color("fff4c2"))
-	_r(x-3,-14,3,3,Color("ffe0a0"))
-	_r(x+1,-15,3,4,Color("fff1be"))
-
-func _soda(x: float) -> void:
-	_r(x-2,-11,5,7,Color("ca353e"))
-	_r(x-2,-9,5,2,Color("f4e6d4"))
-	_r(x-3,-12,7,1,Color("e8e8e8"))
-	_r(x+1,-17,1,5,Color("e8e8e8"))
-	_r(x+1,-17,3,1,Color("e8e8e8"))
-
-func _draw() -> void:
-	var pixel := map_size.y*0.0033
-	var visitors := [Vector2(0.20,0.745),Vector2(0.46,0.745),Vector2(0.63,0.745),Vector2(0.90,0.745)] if room == "cinema_hall" else audience_positions()
-	var shirts := [Color("b773a1"),Color("6d9eaf"),Color("a7a16b"),Color("957dc4")]
-	for i in range(visitors.size()):
-		draw_set_transform(visitors[i]*map_size,0,Vector2.ONE*pixel)
-		var hair: Color = [Color("55402e"),Color("25232c"),Color("cbaa63"),Color("975f3c")][i%4]
-		_person(Color("e7b998") if i%2 == 0 else Color("af7959"),hair,shirts[i%4],i%4==2,i%5==1,false,room=="theater")
-	var state := couple_state(elapsed)
-	if state.room == room:
-		var center: Vector2 = state.at*map_size
-		var spacing: float = map_size.x*0.0287/pixel if state.seated else 10.0
-		draw_set_transform(center+Vector2(-spacing,0)*pixel,0,Vector2.ONE*pixel)
-		_person(Color("f4cfb7"),Color("201e27"),Color("17171e"),false,true,state.walking,state.seated,false,true)
-		_popcorn(-7)
-		draw_set_transform(center+Vector2(spacing,0)*pixel,0,Vector2.ONE*pixel)
-		_person(Color("ffe2cf"),Color("f2cf6f"),Color("eeeeed"),true,false,state.walking,state.seated,true)
-		_soda(7)
-		draw_set_transform(center,0,Vector2.ONE*pixel)
-		if not state.seated:
-			# Mãos dadas; os lanches ficam nas mãos externas.
-			_r(-6,-10,5,2,Color("f4cfb7"))
-			_r(1,-10,5,2,Color("ffe2cf"))
-			_r(-1,-10,3,3,Color("f6d5bf"))
-	draw_set_transform(Vector2.ZERO)
+	update_couple()
+	for person in visitors+audience:
+		person.queue_redraw()

@@ -1,19 +1,17 @@
 extends Node2D
-## Recorte do tampo oculta corretamente o colo dos clientes sentados atras.
+## Hambúrgueres servidos sobre o tampo da mesa; position é o pé da mesa.
 
-var texture: Texture2D
-var source := Rect2()
+const PIXEL := preload("res://scripts/people_scale.gd").PIXEL
+const LAYERS := [[-4,-4,8,3,"e0a03f"],[-3,-5,6,1,"f2c46a"],[-5,-1,10,1,"8fc96e"],[-4,0,8,2,"6a3426"],[-4,2,8,2,"d69b3e"]]
 var burgers := false
 
 func _draw() -> void:
-	if not texture:
+	if not burgers:
 		return
-	draw_texture_rect_region(texture,Rect2(Vector2(-source.size.x/2,-source.size.y),source.size),source)
-	if burgers:
-		for offset in [-0.23,0.23]:
-			var at := Vector2(source.size.x*offset,-source.size.y*0.38)
-			draw_circle(at,12,Color("d8d7c8"))
-			draw_rect(Rect2(at+Vector2(-8,-6),Vector2(16,5)),Color("d99b4c"))
-			draw_rect(Rect2(at+Vector2(-8,-1),Vector2(16,3)),Color("6f9e3a"))
-			draw_rect(Rect2(at+Vector2(-8,2),Vector2(16,3)),Color("63331e"))
-			draw_rect(Rect2(at+Vector2(-8,5),Vector2(16,3)),Color("d99b4c"))
+	draw_set_transform(Vector2.ZERO,0,Vector2.ONE*PIXEL)
+	for side in [-11,11]:
+		draw_rect(Rect2(side-7,-21,14,4),Color("fff8ea"))
+		draw_rect(Rect2(side-6,-17,12,1),Color("b9bccb"))
+		for layer: Array in LAYERS:
+			draw_rect(Rect2(side+layer[0],-22+layer[1],layer[2],layer[3]),Color(layer[4]))
+	draw_set_transform(Vector2.ZERO)

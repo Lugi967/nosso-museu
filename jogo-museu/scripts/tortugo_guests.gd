@@ -1,7 +1,7 @@
 extends Node
 ## Sequencia unica sincronizada com a parada do carro, persistente entre mapas.
 
-const Person = preload("res://scripts/restaurant_person.gd")
+const Person = preload("res://scripts/character_sprite.gd")
 const Car = preload("res://scripts/tortugo_car.gd")
 const START := Car.PARKED+0.8
 const DURATION := 15.0
@@ -12,16 +12,16 @@ var active := false
 func setup(parent: Node2D) -> void:
 	for index in range(2):
 		var person := Person.new()
-		person.blonde = index == 1
+		person.who = "ela" if index == 1 else "ele"
+		person.room = "tortugo"
 		person.hide()
 		parent.add_child(person)
-		person.set_process(false)
 		people.append(person)
 
 func guest_state(time: float, index: int) -> Dictionary:
 	var t := time-START
-	var door := Vector2(0.558 if index == 0 else 0.614,0.79)
-	var side := Vector2(0.545 if index == 0 else 0.625,0.79)
+	var door := Vector2(0.546 if index == 0 else 0.626,0.79)
+	var side := Vector2(0.533 if index == 0 else 0.634,0.79)
 	var aisle := Vector2(side.x,0.685 if index == 0 else 0.715)
 	var together := Vector2(0.505 if index == 0 else 0.535,0.65)
 	var entrance := Vector2(together.x,0.49)
@@ -52,8 +52,7 @@ func update_people(time: float) -> void:
 		person.visible = active and state.visible
 		person.position = state.at*map_size
 		person.map_size = map_size
-		person.elapsed = time
 		person.walking = state.walking
-		person.facing_up = state.up
+		person.facing = Vector2.UP if state.up else Vector2.DOWN
 		person.modulate.a = state.alpha
 		person.queue_redraw()

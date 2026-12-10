@@ -35,7 +35,7 @@ Qualquer pessoa pode fazer um fork e abrir um PR. Veja [CONTRIBUTING.md](CONTRIB
 - `jogo-museu/LEIA-ME.txt`: detalhes do roteiro e dos mapas.
 - `.github/workflows/`: validação Godot e integração automática.
 
-Os cenários são imagens de fundo com regiões caminháveis definidas em código; não são TileMaps. As fotos e lembranças pessoais fazem parte do presente. Não há licença geral de reutilização das fotos ou dos demais assets.
+Os cenários são imagens de fundo com peças soltas ordenadas por profundidade, luz com relevo e regiões caminháveis definidas em código; não são TileMaps. As fotos e lembranças pessoais fazem parte do presente. Não há licença geral de reutilização das fotos ou dos demais assets.
 
 ## Validar
 

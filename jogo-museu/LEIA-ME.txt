@@ -25,7 +25,7 @@ correndo de um lado para o outro no gramado, fora do lago.
 O golden tem tamanho reduzido. Perto dele ha uma mulher loira
 dizendo "YOHANNA VEM CUIDAR DE TUA FILHA VISSE".
 A esquerda ha um homem gordinho de barba escura com camisa preta
-do Vasco, faixa branca e cruz vermelha, dizendo "URIKKKKKK".
+do Vasco, faixa branca e cruz de malta vermelha, dizendo "URIKKKKKK".
 Um quarto senhor caminha lentamente ao redor do lago com bengala
 e um balao dizendo "AQUI E SO BUXUDA...". O trajeto repete em loop
 pelas margens, sem entrar na agua. A caminhada pausa fora da praca.
@@ -37,12 +37,13 @@ O cinema tem paredes cinzas, cartaz de Capita Marvel e tres portas
 duplas vermelhas com barras antipanico. Apenas a da direita esta
 aberta e leva a sala de exibicao final: ambiente escuro, poltronas
 vermelhas reunidas em um bloco e voltadas para a borda inferior,
-sem tela nem tapete central. Circule pelas laterais e pela faixa
-inferior. A saida fica ao fundo esquerdo. Nao ha filme nesta etapa.
+onde fica a tela: o facho do projetor e a luz do filme mudam de cor.
+Circule pelas laterais e pela faixa inferior. A saida fica ao fundo
+esquerdo.
 O cinema tem varias poltronas ocupadas e dois lugares vizinhos
 reservados ao casal. O homem de cabelo preto e barba usa roupa
-preta e leva pipoca; a mulher loira usa vestido listrado preto e
-branco e leva refrigerante. Caminham de maos dadas ate a sala,
+preta e leva pipoca; a mulher loira usa oculos redondos, blusa clara
+e saia azul e leva refrigerante. Caminham de maos dadas ate a sala,
 sentam juntos e repetem o trajeto a cada 46 segundos. Nao ha baloes.
 O ciclo pausa fora das salas do cinema.
 Todas as salas permitem voltar pelo mesmo acesso usando E.
@@ -53,10 +54,8 @@ somente na barra inferior, sem botoes sob os quadros.
 Na sala dos jogos, os quadros exibem as tres fotos pessoais:
 01 no quadro perto da entrada direita, 02 ao centro, 03 ao fim.
 Aproxime-se e pressione E para ampliar a foto e ler a frase.
-E ou Esc fecha a foto. As molduras douradas horizontais originais
-foram restauradas. As fotos aparecem inteiras, centralizadas com
-laterais escuras, sem recorte ou achatamento. A ampliacao tambem
-preserva a imagem inteira.
+E ou Esc fecha a foto. Cada moldura segue a proporcao da foto, sem
+faixas pretas. No corredor do cinema, o cartaz tambem amplia com E.
 Nos corredores, a camera acompanha o personagem na horizontal.
 Na sala principal, seis convidados olham para a personagem e
 batem palmas quando ela esta visivel. As portas ficam livres.
@@ -64,19 +63,26 @@ No jardim final ha oito patos
 nadando em trajetorias suaves restritas ao lago, longe da ponte.
 
 ARQUIVOS
-assets/: nove cenarios finais, incluindo a praca sem bancos.
+assets/maps/: cenarios em pixel art, com mapas de relevo (_n) para a luz,
+pecas com profundidade e primeiro plano (maps.json descreve cada um).
+assets/characters/: folhas de animacao dos personagens e seus relevos.
 scripts/game.gd: areas caminhaveis, portas, mensagens e interface.
-scripts/player.gd: personagem pixel art original, animado em codigo.
-scripts/guest.gd: convidados com animacao de palmas e cores variadas.
+scripts/scenery.gd: monta o cenario e ordena as pecas por profundidade.
+scripts/ambience.gd: luzes, sombras, vaga-lumes, poeira e vapor.
+scripts/foreground.gd: folhagens e objetos que passam perto da camera.
+scripts/transition.gd: passagem fluida entre as salas.
+scripts/character_sprite.gd: animacao comum a todos os personagens.
+scripts/player.gd: protagonista. scripts/guest.gd: convidados.
+scripts/tortugo_car.gd: o hatch preto. scripts/home_arrival.gd: chegada.
 scripts/pond_life.gd: oito patos nadando em pixel art.
 scripts/cinema_people.gd: publico sentado e casal com lanches em loop.
-scripts/plaza_people.gd: mulher com balao de fala e dois senhores.
+scripts/plaza_people.gd: familia da praca e o golden.
 main.tscn: cena principal.
 
-Os cenarios sao imagens de fundo. As colisoes foram delimitadas
-manualmente nas zonas caminhaveis. Nao se trata de um TileMap:
-para mover paredes e moveis individualmente sera preciso separar
-os elementos em sprites. O personagem usa coordenada nos pes.
+Os cenarios sao imagens de fundo com pecas soltas (moveis, arvores,
+colunas) que passam na frente ou atras do personagem. As colisoes foram
+delimitadas manualmente nas zonas caminhaveis; nao se trata de TileMap.
+O personagem usa coordenada nos pes.
 
 Personalize os textos dos quadros em PAINTINGS, no game.gd.
 As regioes e portas usam coordenadas normalizadas entre 0 e 1.

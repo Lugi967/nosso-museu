@@ -1,5 +1,5 @@
 extends Node2D
-## Coordenadas de mapas e áreas em frações da imagem original (0 a 1).
+## Coordenadas de mapas e áreas em frações do mapa (0 a 1).
 
 const Player = preload("res://scripts/player.gd")
 const Guest = preload("res://scripts/guest.gd")
@@ -10,10 +10,18 @@ const TortugoCar = preload("res://scripts/tortugo_car.gd")
 const TortugoGuests = preload("res://scripts/tortugo_guests.gd")
 const RestaurantLife = preload("res://scripts/restaurant_life.gd")
 const HomeArrival = preload("res://scripts/home_arrival.gd")
+const Ambience = preload("res://scripts/ambience.gd")
+const Foreground = preload("res://scripts/foreground.gd")
+const PeopleScale = preload("res://scripts/people_scale.gd")
+const Scenery = preload("res://scripts/scenery.gd")
+const Transition = preload("res://scripts/transition.gd")
+## Parte da altura da tela que a protagonista deve ocupar, no mínimo.
+const BODY_ON_SCREEN := 0.155
+const POSTER := preload("res://assets/photos/capita-marvel.jpg")
 const GUEST_POSITIONS := [
-	Vector2(0.42,0.43),Vector2(0.58,0.43),
-	Vector2(0.42,0.52),Vector2(0.58,0.52),
-	Vector2(0.42,0.745),Vector2(0.58,0.745)
+	Vector2(0.355,0.41),Vector2(0.645,0.41),
+	Vector2(0.325,0.535),Vector2(0.675,0.535),
+	Vector2(0.355,0.755),Vector2(0.645,0.755)
 ]
 const TITLES := {
 	"forest": "A floresta", "hall": "O nosso museu", "library": "Biblioteca de memórias",
@@ -35,14 +43,12 @@ const GAMING_PHRASES := [
 ]
 # A entrada fica à direita: a história é lida da direita para a esquerda.
 const GAMING_POSITIONS := [0.745,0.501,0.257]
-const PHOTO_INSETS := [Rect2(1518,158,198,132),Rect2(980,158,212,132),Rect2(458,158,200,132)]
 const LIBRARY_PHRASES := [
 	"as vezes nem acredito...",
 	"fico me perguntando.....",
 	"será que mereço alguém tão incrível"
 ]
 const LIBRARY_POSITIONS := [0.264,0.535,0.809]
-const LIBRARY_INSETS := [Rect2(484,181,177,110),Rect2(1078,181,174,110),Rect2(1672,181,174,110)]
 
 var maps := {
 	"forest": {
@@ -64,7 +70,6 @@ var maps := {
 		"actions":[{"at":Vector2(0.96,0.49),"label":"Voltar à floresta do museu","target":"forest","spawn":Vector2(0.10,0.585)}]
 	},
 	"cinema": {
-		"texture":"res://assets/cinema-continuacao.png",
 		"spawn":Vector2(0.08,0.605),
 		"areas":[Rect2(0.01,0.57,0.41,0.065),Rect2(0.43,0.475,0.14,0.28),Rect2(0.65,0.57,0.34,0.065)],
 		"polygons":[[Vector2(0.37,0.51),Vector2(0.63,0.51),Vector2(0.70,0.59),Vector2(0.70,0.67),Vector2(0.61,0.78),Vector2(0.45,0.82),Vector2(0.34,0.72),Vector2(0.28,0.62)]],
@@ -76,7 +81,7 @@ var maps := {
 	},
 	"tortugo": {
 		"spawn":Vector2(0.08,0.615),
-		"areas":[Rect2(0.01,0.575,0.98,0.085),Rect2(0.435,0.445,0.17,0.28),Rect2(0.36,0.71,0.27,0.155)],
+		"areas":[Rect2(0.01,0.575,0.98,0.085),Rect2(0.435,0.445,0.17,0.28),Rect2(0.36,0.70,0.275,0.165)],
 		"polygons":[[Vector2(0.335,0.56),Vector2(0.42,0.49),Vector2(0.435,0.48),Vector2(0.435,0.45),Vector2(0.60,0.45),Vector2(0.61,0.49),Vector2(0.68,0.56),Vector2(0.68,0.66),Vector2(0.61,0.72),Vector2(0.61,0.74),Vector2(0.37,0.74),Vector2(0.37,0.70),Vector2(0.335,0.66)]],
 		# As vagas ocupadas bloqueiam os carros; a terceira permanece livre.
 		"blocked":[[Vector2(0.375,0.72),Vector2(0.44,0.72),Vector2(0.44,0.855),Vector2(0.375,0.855)], [Vector2(0.465,0.72),Vector2(0.53,0.72),Vector2(0.53,0.855),Vector2(0.465,0.855)]],
@@ -108,10 +113,10 @@ var maps := {
 		"spawn":Vector2(0.07,0.65),
 		"areas":[Rect2(0.02,0.568,0.96,0.18)],
 		"actions":[
-			{"at":Vector2(0.04,0.65),"label":"Sair para a floresta","target":"cinema","spawn":Vector2(0.50,0.55)},
+			{"at":Vector2(0.065,0.585),"label":"Sair para a floresta","target":"cinema","spawn":Vector2(0.50,0.55)},
 			{"at":Vector2(0.213,0.585),"label":"Olhar a porta","message":["Sala fechada","Esta sala está fechada."]},
 			{"at":Vector2(0.555,0.585),"label":"Olhar a porta","message":["Sala fechada","Esta sala está fechada."]},
-			{"at":Vector2(0.376,0.585),"label":"Olhar o cartaz","message":["Capitã Marvel","Uma aventura entre as estrelas.\nE a melhor companhia é você."]},
+			{"at":Vector2(0.376,0.585),"label":"Olhar o cartaz","message":["Capitã Marvel","Uma aventura entre as estrelas.\nE a melhor companhia é você."],"picture":POSTER},
 			{"at":Vector2(0.81,0.585),"label":"Entrar na sala de exibição","target":"theater","spawn":Vector2(0.135,0.39)}
 		]
 	},
@@ -123,36 +128,36 @@ var maps := {
 	},
 	"hall": {
 		"spawn": Vector2(0.50, 0.85),
-		"areas": [Rect2(0.35,0.29,0.30,0.50),Rect2(0.455,0.76,0.09,0.20),Rect2(0.30,0.61,0.40,0.065),Rect2(0.295,0.565,0.055,0.08),Rect2(0.65,0.565,0.055,0.08)],
+		"areas": [Rect2(0.255,0.285,0.49,0.515),Rect2(0.425,0.76,0.15,0.21),Rect2(0.175,0.61,0.65,0.07),Rect2(0.155,0.585,0.07,0.06),Rect2(0.775,0.585,0.07,0.06),Rect2(0.32,0.80,0.36,0.10)],
 		"actions": [
-			{"at":Vector2(0.50,0.91),"label":"Voltar à floresta","target":"forest","spawn":Vector2(0.50,0.46)},
-			{"at":Vector2(0.31,0.60),"label":"Entrar na sala de jogos","target":"gaming","spawn":Vector2(0.91,0.70)},
-			{"at":Vector2(0.69,0.60),"label":"Entrar na biblioteca","target":"library","spawn":Vector2(0.10,0.70)},
+			{"at":Vector2(0.50,0.93),"label":"Voltar à floresta","target":"forest","spawn":Vector2(0.50,0.46)},
+			{"at":Vector2(0.18,0.60),"label":"Entrar na sala de jogos","push":Vector2.LEFT,"target":"gaming","spawn":Vector2(0.91,0.69)},
+			{"at":Vector2(0.82,0.60),"label":"Entrar na biblioteca","push":Vector2.RIGHT,"target":"library","spawn":Vector2(0.09,0.69)},
 			{"at":Vector2(0.50,0.29),"label":"Visitar o jardim","target":"garden","spawn":Vector2(0.50,0.86)}
 		]
 	},
 	"library": {
-		"spawn": Vector2(0.10,0.70),
-		"areas": [Rect2(0.09,0.567,0.88,0.225),Rect2(0.045,0.675,0.06,0.075)],
-		"actions": [{"at":Vector2(0.07,0.70),"label":"Voltar ao corredor","target":"hall","spawn":Vector2(0.62,0.635)}]
+		"spawn": Vector2(0.09,0.69),
+		"areas": [Rect2(0.015,0.567,0.955,0.225)],
+		"actions": [{"at":Vector2(0.03,0.69),"label":"Voltar ao salão","target":"hall","spawn":Vector2(0.78,0.645)}]
 	},
 	"gaming": {
-		"spawn": Vector2(0.91,0.70),
-		"areas": [Rect2(0.025,0.567,0.89,0.21),Rect2(0.905,0.675,0.045,0.085)],
-		"actions": [{"at":Vector2(0.94,0.70),"label":"Voltar ao corredor","target":"hall","spawn":Vector2(0.38,0.635)}]
+		"spawn": Vector2(0.91,0.69),
+		"areas": [Rect2(0.025,0.567,0.96,0.21)],
+		"actions": [{"at":Vector2(0.97,0.69),"label":"Voltar ao salão","target":"hall","spawn":Vector2(0.22,0.645)}]
 	},
 	"garden": {
 		"spawn": Vector2(0.50,0.86),
 		"areas": [Rect2(0.467,0.435,0.066,0.53),Rect2(0.39,0.395,0.22,0.04),Rect2(0.455,0.38,0.09,0.06)],
 		"actions": [
-			{"at":Vector2(0.50,0.925),"label":"Voltar ao corredor","target":"hall","spawn":Vector2(0.50,0.38)},
+			{"at":Vector2(0.50,0.925),"label":"Voltar ao corredor","target":"hall","spawn":Vector2(0.50,0.36)},
 			{"at":Vector2(0.50,0.40),"label":"Contemplar a estátua","message":["O nosso lugar", "De mãos dadas, de braços dados, sempre juntos.\nQue esta seja apenas mais uma das nossas aventuras.\n\nObrigado por visitar o nosso museu. ♥"]}
 		]
 	}
 }
 
 var world := Node2D.new()
-var background := Sprite2D.new()
+var scenery := Scenery.new()
 var pond_life := PondLife.new()
 var cinema_people := CinemaPeople.new()
 var plaza_people := PlazaPeople.new()
@@ -163,10 +168,18 @@ var home_arrival := HomeArrival.new()
 var actors := Node2D.new()
 var gallery := Node2D.new()
 var library_gallery := Node2D.new()
+var poster := TextureRect.new()
 var photo_textures: Array[Texture2D] = []
 var library_textures: Array[Texture2D] = []
 var guests: Array[Node2D] = []
 var player := Player.new()
+var ambience := Ambience.new()
+var foreground := Foreground.new()
+var screen_fx := ColorRect.new()
+var camera := Vector2.ZERO
+var transition := Transition.new()
+var hud := CanvasLayer.new()
+var pushing := 0.0
 var room := "forest"
 var map_size := Vector2.ONE
 var elapsed := 0.0
@@ -174,12 +187,14 @@ var near_action: Dictionary = {}
 var visited: Dictionary = {}
 var title_label: Label
 var hint_label: Label
+var hint_panel: PanelContainer
 var status_label: Label
 var dialog: PanelContainer
 var dialog_title: Label
 var dialog_body: Label
 var dialog_photo: TextureRect
 var help_visible := true
+var help_dismissed := false
 var transition_lock := 0.0
 var using_controller := false
 var controls_label: Label
@@ -197,19 +212,19 @@ func _ready() -> void:
 	using_controller = not Input.get_connected_joypads().is_empty()
 	Input.joy_connection_changed.connect(_joy_connection_changed)
 	add_child(world)
-	background.centered = false
-	background.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	world.add_child(background)
+	world.add_child(scenery)
 	world.add_child(pond_life)
 	world.add_child(cinema_people)
-	world.add_child(plaza_people)
 	world.add_child(gallery)
 	world.add_child(library_gallery)
 	_create_gallery()
+	_create_poster()
 	actors.y_sort_enabled = true
 	world.add_child(actors)
 	actors.add_child(player)
 	actors.add_child(tortugo_car)
+	cinema_people.setup(actors)
+	plaza_people.setup(actors)
 	add_child(tortugo_guests)
 	tortugo_guests.setup(actors)
 	add_child(restaurant_life)
@@ -217,9 +232,13 @@ func _ready() -> void:
 	actors.add_child(home_arrival)
 	home_arrival.setup(actors)
 	_create_guests()
+	world.add_child(plaza_people)
+	world.add_child(ambience)
+	_build_depth()
 	_build_hud()
 	get_viewport().size_changed.connect(_layout)
 	_load_room("forest", maps.forest.spawn)
+	transition.open_game()
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--room="):
 			var initial_room := argument.trim_prefix("--room=")
@@ -285,17 +304,29 @@ func _update_control_labels() -> void:
 	if dialog_close_hint:
 		dialog_close_hint.text = "A ou B para continuar" if using_controller else "E ou ESC para continuar"
 
+func _build_depth() -> void:
+	var front := CanvasLayer.new()
+	add_child(front)
+	front.add_child(foreground)
+	screen_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	screen_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var effect := ShaderMaterial.new()
+	effect.shader = load("res://assets/screen_fx.gdshader")
+	screen_fx.material = effect
+	front.add_child(screen_fx)
+	add_child(transition)
+
 func _build_hud() -> void:
-	var canvas := CanvasLayer.new()
-	add_child(canvas)
+	hud.layer = 3
+	add_child(hud)
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	canvas.add_child(root)
+	hud.add_child(root)
 	var top := Panel.new()
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	top.offset_bottom = 66
-	top.add_theme_stylebox_override("panel", _style(Color("101b2d")))
+	top.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(top)
 	title_label = Label.new()
@@ -316,14 +347,20 @@ func _build_hud() -> void:
 	controls.size = Vector2(565,46)
 	controls.add_theme_font_size_override("font_size",14)
 	top.add_child(controls)
-	var bottom := Panel.new()
-	bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bottom.offset_top = -60
-	bottom.add_theme_stylebox_override("panel",_style(Color("101b2d")))
+	for label: Label in [title_label,status_label,controls]:
+		label.add_theme_color_override("font_outline_color",Color("0b1220"))
+		label.add_theme_constant_override("outline_size",8)
+	var bottom := PanelContainer.new()
+	hint_panel = bottom
+	bottom.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	bottom.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	bottom.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	bottom.offset_top = -18
+	bottom.offset_bottom = -18
+	bottom.add_theme_stylebox_override("panel",_style(Color("101b2dd9"),10))
 	bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(bottom)
 	hint_label = Label.new()
-	hint_label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	hint_label.add_theme_font_size_override("font_size",18)
@@ -377,29 +414,28 @@ func _style(color: Color, padding: int = 12) -> StyleBoxFlat:
 
 func _load_room(id: String, spawn: Vector2) -> void:
 	room = id
-	background.texture = load(maps[id].get("texture", "res://assets/%s.png" % id))
-	background.scale = Vector2.ONE*(HomeArrival.MAP_SCALE if id == "home" else 1.0)
-	map_size = background.texture.get_size()
-	if id == "home":
-		map_size *= HomeArrival.MAP_SCALE
+	scenery.set_room(id,actors)
+	map_size = scenery.map_size
 	cinema_people.set_room(id,map_size)
 	plaza_people.set_room(id,map_size)
 	tortugo_car.set_room(id,map_size)
 	tortugo_guests.set_room(id,map_size,tortugo_car.elapsed)
 	restaurant_life.set_room(id,map_size)
 	home_arrival.set_room(id,map_size)
+	ambience.set_room(id,map_size)
+	foreground.set_room(id,map_size,ambience.tint.color)
 	pond_life.visible = id == "garden"
 	pond_life.set_process(pond_life.visible)
 	if pond_life.visible:
 		pond_life.map_size = map_size
 		pond_life.queue_redraw()
 	player.position = spawn * map_size
-	player.pixel_size = map_size.y * (0.0042 if id in ["library","gaming","cinema_hall"] else 0.0037)
-	if id == "home":
-		player.pixel_size /= HomeArrival.MAP_SCALE
+	player.room = id
+	player.map_size = map_size
 	player.facing = Vector2.DOWN
 	gallery.visible = id == "gaming"
 	library_gallery.visible = id == "library"
+	poster.visible = id == "cinema_hall"
 	_update_guests()
 	near_action = {}
 	visited[id] = true
@@ -410,30 +446,39 @@ func _load_room(id: String, spawn: Vector2) -> void:
 	queue_redraw()
 
 func _create_gallery() -> void:
-	photo_textures = _build_photo_wall(gallery,"gaming",PHOTO_INSETS,1)
-	library_textures = _build_photo_wall(library_gallery,"library",LIBRARY_INSETS,4)
+	photo_textures = _build_photo_wall(gallery,"gaming",1)
+	library_textures = _build_photo_wall(library_gallery,"library",4)
 
-func _build_photo_wall(parent: Node2D, room_id: String, insets: Array, first_photo: int) -> Array[Texture2D]:
+## O quadro tem a proporção da foto: nada de faixa preta nem de corte visível.
+static func _fits_frame(picture: TextureRect) -> bool:
+	var photo := picture.texture.get_size()
+	return absf(photo.x/photo.y-picture.size.x/picture.size.y) < 0.02
+
+func _create_poster() -> void:
+	var box: Array = Scenery.info("cinema_hall").extra.poster
+	poster.texture = POSTER
+	poster.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	poster.stretch_mode = TextureRect.STRETCH_SCALE
+	poster.position = Vector2(box[0],box[1])*PeopleScale.PIXEL
+	poster.size = Vector2(box[2],box[3])*PeopleScale.PIXEL
+	poster.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	poster.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	world.add_child(poster)
+
+func _build_photo_wall(parent: Node2D, room_id: String, first_photo: int) -> Array[Texture2D]:
 	var textures: Array[Texture2D] = []
-	var reference_size := Vector2(2172,724)
-	var texture_size: Vector2 = load("res://assets/%s.png" % room_id).get_size()
-	var factor := texture_size/reference_size
+	# Os quadros seguem a ordem da visita: da porta para o fundo da sala.
+	var frames: Array = Scenery.info(room_id).extra.photos.duplicate()
+	if room_id == "gaming":
+		frames.reverse()
 	for i in range(3):
 		var photo: Texture2D = load("res://assets/photos/foto-%02d.jpeg" % (i+first_photo))
 		textures.append(photo)
-		var inset: Rect2 = insets[i]
-		# Restaurar a moldura dourada original da imagem de fundo.
-		var photo_size := inset.size*factor
-		var photo_position := inset.position*factor
-		var matte := ColorRect.new()
-		matte.position = photo_position
-		matte.size = photo_size
-		matte.color = Color("15121c")
-		matte.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		parent.add_child(matte)
+		var photo_position := Vector2(frames[i][0],frames[i][1])*PeopleScale.PIXEL
+		var photo_size := Vector2(frames[i][2],frames[i][3])*PeopleScale.PIXEL
 		var picture := TextureRect.new()
 		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		picture.texture = photo
 		picture.position = photo_position
 		picture.size = photo_size
@@ -451,23 +496,60 @@ func _show_photo(room_id: String, index: int) -> void:
 	var phrases := GAMING_PHRASES if room_id == "gaming" else LIBRARY_PHRASES
 	var textures := photo_textures if room_id == "gaming" else library_textures
 	_show_message(["OLHAR — Quadro %d" % (index+1),phrases[index]])
-	dialog_photo.texture = textures[index]
+	_show_picture(textures[index])
+
+func _show_picture(picture: Texture2D) -> void:
+	dialog_photo.texture = picture
 	dialog_photo.show()
 	dialog.offset_top = -310
 	dialog.offset_bottom = 310
 	dialog_body.custom_minimum_size.y = 40
 
-func _layout() -> void:
+func _zoom() -> float:
+	# Cada pixel de arte ocupa um número inteiro de pixels da tela: nada fica torto.
 	var viewport := get_viewport_rect().size
-	var available := viewport - Vector2(24,146)
-	var zoom := minf(available.x / map_size.x, available.y / map_size.y)
-	if room in ["library","gaming","cinema_hall"]:
-		# Acompanhar o jogador nos corredores mantem quadros e personagem legiveis.
-		zoom = available.y / map_size.y
-	world.scale = Vector2.ONE * zoom
-	world.position = Vector2((viewport.x-map_size.x*zoom)/2.0,76+(available.y-map_size.y*zoom)/2.0)
-	if room in ["library","gaming","cinema_hall"] and map_size.x*zoom > available.x:
-		world.position.x = clampf(viewport.x/2.0-player.position.x*zoom,viewport.x-12-map_size.x*zoom,12)
+	var art := map_size/PeopleScale.PIXEL
+	var fill := ceilf(maxf(viewport.x/art.x,viewport.y/art.y)-0.001)
+	return maxf(fill,roundf(viewport.y*BODY_ON_SCREEN/32.0))/PeopleScale.PIXEL
+
+func _camera_target() -> Vector2:
+	var half := get_viewport_rect().size/_zoom()/2.0
+	var focus: Vector2 = player.position-Vector2(0,player.height()*0.5)
+	if player.walking:
+		focus += player.facing.normalized()*player.height()*0.6
+	return focus.clamp(half,map_size-half)
+
+func _layout() -> void:
+	camera = _camera_target()
+	_apply_camera()
+
+func _apply_camera() -> void:
+	var zoom := _zoom()*transition.push
+	var half := get_viewport_rect().size/zoom/2.0
+	var focus := camera
+	if transition.push > 1.0:
+		# Ao atravessar uma porta, a câmera se aproxima de quem passa por ela.
+		var body: Vector2 = player.position-Vector2(0,player.height()*0.5)
+		focus = camera.lerp(body,clampf((transition.push-1.0)/0.28,0,1)).clamp(half,map_size-half)
+	world.scale = Vector2.ONE*zoom
+	world.position = (get_viewport_rect().size/2.0-focus*zoom+transition.slide).round()
+	transition.follow_slide()
+
+func _process(delta: float) -> void:
+	camera = camera.lerp(_camera_target(),1.0-exp(-delta*4.5))
+	_apply_camera()
+	var feet: Vector2 = world.position+player.position*world.scale
+	ambience.follow(player.position,player.height())
+	ambience.set_headlight(home_arrival.position-Vector2(map_size.y*0.30,0),room == "home" and home_arrival.elapsed < HomeArrival.END_AT)
+	foreground.update_view(delta,camera,world.scale.x,feet,transition.slide)
+	scenery.reveal(player.position,delta)
+	plaza_people.visitor = player.position
+	controls_label.visible = help_visible
+	hud.visible = not transition.active
+	hint_panel.visible = not hint_label.text.is_empty() and not dialog.visible
+	if help_visible and elapsed > 14.0 and not help_dismissed:
+		help_visible = false
+		help_dismissed = true
 
 func can_walk(point: Vector2) -> bool:
 	var uv := point / map_size
@@ -501,7 +583,7 @@ func _valid_feet(point: Vector2) -> bool:
 			return false
 		if point.distance_to(PlazaPeople.BLONDE_POSITION*map_size) < map_size.y*0.024:
 			return false
-		if point.distance_to(PlazaPeople.VASCO_POSITION*map_size) < map_size.y*0.027:
+		if point.distance_to(PlazaPeople.FAN_POSITION*map_size) < map_size.y*0.027:
 			return false
 		for npc_position: Vector2 in PlazaPeople.POSITIONS:
 			if point.distance_to(npc_position*map_size) < map_size.y*0.026:
@@ -515,17 +597,11 @@ func _valid_feet(point: Vector2) -> bool:
 	return can_walk(point) and can_walk(point+Vector2(radius,0)) and can_walk(point-Vector2(radius,0))
 
 func _create_guests() -> void:
-	var outfits := ["cf769b","6899c9","7daf82","b98bd2","d6a14f","65b5bc"]
-	var skins := ["f6d6be","c88f69","986447","edbe9d","b87955","ffe2cf"]
-	var hairs := ["614132","302735","30231f","d5ac58","57392b","9b5c3d"]
 	for i in range(6):
 		var guest := Guest.new()
 		guest.name = "Convidado%d" % (i+1)
-		guest.shirt = Color(outfits[i])
-		guest.skin = Color(skins[i])
-		guest.hair = Color(hairs[i])
-		guest.long_hair = i % 2 == 0
-		guest.phase_offset = i*0.11
+		guest.who = "p%d" % i
+		guest.room = "hall"
 		actors.add_child(guest)
 		guests.append(guest)
 
@@ -533,10 +609,8 @@ func _update_guests() -> void:
 	for i in range(guests.size()):
 		var guest = guests[i]
 		guest.visible = room == "hall"
-		guest.set_process(guest.visible)
 		if guest.visible:
 			guest.position = GUEST_POSITIONS[i]*map_size
-			guest.pixel_size = player.pixel_size
 		guest.observe(player.position,map_size.y*1.1)
 
 func _physics_process(delta: float) -> void:
@@ -546,12 +620,14 @@ func _physics_process(delta: float) -> void:
 	if dialog.visible:
 		player.walking = false
 		return
+	if transition.active:
+		return
 	tortugo_car.advance(delta,player.position if room == "tortugo" else Vector2.ZERO)
 	tortugo_guests.update_people(tortugo_car.elapsed)
 	restaurant_life.advance(delta,tortugo_car.elapsed,player.position)
 	home_arrival.advance(delta,player.position)
 	var direction := Input.get_vector("move_left","move_right","move_up","move_down")
-	var speed := map_size.y * (0.38 if room in ["library","gaming","cinema_hall"] else 0.22)
+	var speed := PeopleScale.PERSON*2.2
 	if Input.is_action_pressed("sprint"):
 		speed *= 1.65
 	var step := direction * speed * delta
@@ -564,10 +640,62 @@ func _physics_process(delta: float) -> void:
 	player.walking = player.position.distance_to(before) > 0.01
 	if direction != Vector2.ZERO:
 		player.facing = direction
-	if room in ["library","gaming","cinema_hall"]:
-		_layout()
 	_update_nearby()
+	_walk_through(direction,delta)
 	queue_redraw()
+
+## Andar contra a saída já leva ao próximo lugar; E continua funcionando.
+func _walk_through(direction: Vector2, delta: float) -> void:
+	if near_action.is_empty() or not near_action.has("target") or transition_lock > 0:
+		pushing = 0.0
+		return
+	var side := _exit_side(near_action.at)
+	var uv: Vector2 = player.position/map_size
+	var leaving := side.x != 0 and direction.x*side.x > 0.5 and (uv.x < 0.028 or uv.x > 0.972)
+	leaving = leaving or (side.y > 0 and direction.y > 0.5 and uv.y > 0.95)
+	if side == Vector2.ZERO and direction.y < -0.7 and not player.walking:
+		leaving = absf(uv.x-near_action.at.x)*map_size.x < 45.0
+	elif near_action.has("push") and direction.dot(near_action.push) > 0.7 and not player.walking:
+		leaving = true
+	pushing = pushing+delta if leaving else 0.0
+	if pushing > 0.12:
+		pushing = 0.0
+		_travel(near_action)
+
+static func _exit_side(at: Vector2) -> Vector2:
+	if at.y > 0.90:
+		return Vector2.DOWN
+	if at.y > 0.5 and (at.x < 0.05 or at.x > 0.95):
+		return Vector2.LEFT if at.x < 0.5 else Vector2.RIGHT
+	if at.y < 0.5 and at.x > 0.95:
+		return Vector2.RIGHT
+	return Vector2.ZERO
+
+func _travel(action: Dictionary) -> void:
+	if transition.active:
+		return
+	if DisplayServer.get_name() == "headless":
+		_load_room(action.target,action.spawn)
+		return
+	transition.active = true
+	var side := _exit_side(action.at)
+	var door: Vector2 = world.position+(action.at*map_size-Vector2(0,60))*world.scale
+	hud.hide()
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	_load_room(action.target,action.spawn)
+	if side.x != 0:
+		# Ela entra andando pela borda enquanto os dois lugares deslizam.
+		var arrival: Vector2 = player.position
+		player.position.x -= side.x*(arrival.x if side.x > 0 else map_size.x-arrival.x)*0.85
+		player.facing = side
+		player.walking = true
+		create_tween().tween_property(player,"position",arrival,Transition.SLIDE_TIME)
+		transition.slide_from(image,side)
+	else:
+		player.facing = Vector2.UP if side == Vector2.ZERO else Vector2.DOWN
+		transition.pass_door(image,door,side == Vector2.ZERO)
+	_apply_camera()
 
 func _update_nearby() -> void:
 	near_action = {}
@@ -599,13 +727,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
 		if dialog.visible:
 			dialog.hide()
-		elif transition_lock <= 0 and not near_action.is_empty():
+		elif transition_lock <= 0 and not transition.active and not near_action.is_empty():
 			if near_action.has("target"):
-				_load_room(near_action.target,near_action.spawn)
+				_travel(near_action)
 			elif near_action.has("photo_index"):
 				_show_photo(room,near_action.photo_index)
 			else:
 				_show_message(near_action.message)
+				if near_action.has("picture"):
+					_show_picture(near_action.picture)
 	elif event.is_action_pressed("close_message"):
 		dialog.hide()
 	elif event.is_action_pressed("toggle_help"):
@@ -626,7 +756,7 @@ func _show_message(message: Array) -> void:
 	dialog.show()
 
 func _draw() -> void:
-	if near_action.is_empty() or dialog.visible:
+	if near_action.is_empty() or dialog.visible or transition.active:
 		return
 	var point: Vector2 = world.position + near_action.at*map_size*world.scale
 	var radius := 8.0 + sin(elapsed*3)*1.5
@@ -735,7 +865,7 @@ func _smoke_test() -> void:
 		_load_room(id,maps[id].spawn)
 		if not _valid_feet(player.position):
 			failures.append("Spawn fora da area: " + id)
-		if not background.texture:
+		if not scenery.ground.texture:
 			failures.append("Textura ausente: " + id)
 		var input_action := "move_left" if id == "gaming" else ("move_right" if id in ["library","cinema_hall"] else "move_up")
 		var start: Vector2 = player.position
@@ -784,10 +914,10 @@ func _smoke_test() -> void:
 		failures.append("Fala da mulher loira incorreta")
 	if not can_walk(PlazaPeople.BLONDE_POSITION*map_size) or _valid_feet(PlazaPeople.BLONDE_POSITION*map_size):
 		failures.append("Mulher loira mal posicionada ou sem colisao")
-	if plaza_people.vasco_label.text != "URIKKKKKK":
-		failures.append("Fala do torcedor do Vasco incorreta")
-	if not can_walk(PlazaPeople.VASCO_POSITION*map_size) or _valid_feet(PlazaPeople.VASCO_POSITION*map_size):
-		failures.append("Torcedor do Vasco mal posicionado ou sem colisao")
+	if plaza_people.fan_label.text != "URIKKKKKK":
+		failures.append("Fala do torcedor incorreta")
+	if not can_walk(PlazaPeople.FAN_POSITION*map_size) or _valid_feet(PlazaPeople.FAN_POSITION*map_size):
+		failures.append("Torcedor mal posicionado ou sem colisao")
 	for npc_position: Vector2 in PlazaPeople.POSITIONS:
 		if not can_walk(npc_position*map_size) or _valid_feet(npc_position*map_size):
 			failures.append("NPC da praca mal posicionado ou sem colisao")
@@ -905,7 +1035,7 @@ func _smoke_test() -> void:
 	_load_room("restaurant",maps.restaurant.spawn)
 	if restaurant_life.customers.size() != 5 or restaurant_life.couple.size() != 2:
 		failures.append("Clientes ou casal ausentes no restaurante")
-	if restaurant_life.chef.facing != Vector2.UP or restaurant_life.attendant.role != "attendant":
+	if restaurant_life.chef.facing != Vector2.UP or restaurant_life.attendant.who != "atendente":
 		failures.append("Equipe do restaurante incorreta")
 	for sample in range(361):
 		var state := restaurant_life.waiter_state(sample*0.1)
@@ -992,11 +1122,8 @@ func _smoke_test() -> void:
 		if _valid_feet(guest.position):
 			failures.append("Colisao do NPC ausente")
 	var guest = guests[0]
-	guest.elapsed = -guest.phase_offset
-	var open_hands: float = guest.hand_spread()
-	guest.elapsed += 0.25
-	if is_equal_approx(open_hands,guest.hand_spread()):
-		failures.append("Maos do NPC nao animam")
+	if guest.current_frame().y != guest.ROWS.find("clap"):
+		failures.append("Palmas do NPC nao animam")
 	guest.observe(guest.position+Vector2(map_size.y*3,0),map_size.y*1.1)
 	if guest.clapping:
 		failures.append("NPC aplaude sem ver a visitante")
@@ -1012,7 +1139,7 @@ func _smoke_test() -> void:
 		if child is Button:
 			look_buttons.append(child)
 		if child is TextureRect:
-			if child.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED or child.size.x > 300 or child.size.y > 200:
+			if not _fits_frame(child):
 				failures.append("Foto da sala de jogos foi cortada ou deformada")
 	if not look_buttons.is_empty():
 		failures.append("Botoes indevidos sob os quadros")
@@ -1042,7 +1169,7 @@ func _smoke_test() -> void:
 		if child is Button:
 			library_buttons.append(child)
 		if child is TextureRect:
-			if child.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED or child.size.x > 250 or child.size.y > 150:
+			if not _fits_frame(child):
 				failures.append("Foto da biblioteca foi cortada ou deformada")
 	if not library_gallery.visible or gallery.visible or not library_buttons.is_empty():
 		failures.append("Galeria da biblioteca incorreta")
@@ -1167,6 +1294,7 @@ func _capture_preview() -> void:
 		if argument.begins_with("--couple-time=") and room in ["cinema_hall","theater"]:
 			cinema_people.elapsed = float(argument.trim_prefix("--couple-time="))
 			cinema_people.set_process(false)
+			cinema_people.update_couple()
 			var state := cinema_people.couple_state(cinema_people.elapsed)
 			if state.room == room:
 				player.position = (Vector2(0.18,0.45) if state.seated else state.at+Vector2(0,0.08))*map_size
@@ -1185,7 +1313,7 @@ func _capture_preview() -> void:
 			world.position = Vector2(12,180)
 	set_physics_process(false)
 	restaurant_life.update_scene()
-	for i in range(6):
+	for i in range(70):
 		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	var error := get_viewport().get_texture().get_image().save_png("res://preview-%s.png" % room)
