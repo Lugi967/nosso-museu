@@ -1,0 +1,89 @@
+NOSSO MUSEU — PROJETO GODOT 4.5+
+
+Para jogar: use JOGAR.bat na pasta acima deste projeto.
+Para editar: use ABRIR-NO-GODOT.bat ou importe project.godot no Godot.
+No editor, pressione F6 para a cena atual ou F5 para o jogo inteiro.
+
+CONTROLES
+WASD ou setas: andar
+Shift: correr
+E ou Enter: usar portas / observar quadros / contemplar estatua
+Esc: fechar mensagem
+H: ocultar ou mostrar a dica inferior
+F11: tela cheia
+
+ROTEIRO
+Comece na floresta e aproxime-se da porta do museu. Pressione E.
+O caminho da esquerda leva a praca do laguinho, sem bancos.
+Use E perto da borda esquerda para visitar; para voltar, use E
+na entrada direita da praca. E possivel circular ao redor do lago.
+Na praca ha uma mulher gordinha de cabelo preto falando
+"BATI COM A CABECA NA PAREDE!", acompanhada por um velhinho careca
+e outro senhor de cabelo cinza. O balao aparece sobre a mulher.
+Ha uma mesa de madeira junto ao grupo parado e um golden retriever
+correndo de um lado para o outro no gramado, fora do lago.
+O golden tem tamanho reduzido. Perto dele ha uma mulher loira
+dizendo "YOHANNA VEM CUIDAR DE TUA FILHA VISSE".
+A esquerda ha um homem gordinho de barba escura com camisa preta
+do Vasco, faixa branca e cruz vermelha, dizendo "URIKKKKKK".
+Um quarto senhor caminha lentamente ao redor do lago com bengala
+e um balao dizendo "AQUI E SO BUXUDA...". O trajeto repete em loop
+pelas margens, sem entrar na agua. A caminhada pausa fora da praca.
+No corredor, a porta da esquerda leva a sala de computadores;
+a da direita leva a biblioteca; a do fundo leva a ponte e estatua.
+Na floresta, siga o caminho da direita e pressione E na borda
+para chegar ao cinema. E diante do predio entra no corredor.
+O cinema tem paredes cinzas, cartaz de Capita Marvel e tres portas
+duplas vermelhas com barras antipanico. Apenas a da direita esta
+aberta e leva a sala de exibicao final: ambiente escuro, poltronas
+vermelhas reunidas em um bloco e voltadas para a borda inferior,
+sem tela nem tapete central. Circule pelas laterais e pela faixa
+inferior. A saida fica ao fundo esquerdo. Nao ha filme nesta etapa.
+O cinema tem varias poltronas ocupadas e dois lugares vizinhos
+reservados ao casal. O homem de cabelo preto e barba usa roupa
+preta e leva pipoca; a mulher loira usa vestido listrado preto e
+branco e leva refrigerante. Caminham de maos dadas ate a sala,
+sentam juntos e repetem o trajeto a cada 46 segundos. Nao ha baloes.
+O ciclo pausa fora das salas do cinema.
+Todas as salas permitem voltar pelo mesmo acesso usando E.
+Na biblioteca, os quadros exibem fotos e frases pessoais:
+04 junto a porta esquerda, 05 ao centro e 06 ao fim da sala.
+Para olhar, aproxime-se do quadro e pressione E. A dica aparece
+somente na barra inferior, sem botoes sob os quadros.
+Na sala dos jogos, os quadros exibem as tres fotos pessoais:
+01 no quadro perto da entrada direita, 02 ao centro, 03 ao fim.
+Aproxime-se e pressione E para ampliar a foto e ler a frase.
+E ou Esc fecha a foto. As molduras douradas horizontais originais
+foram restauradas. As fotos aparecem inteiras, centralizadas com
+laterais escuras, sem recorte ou achatamento. A ampliacao tambem
+preserva a imagem inteira.
+Nos corredores, a camera acompanha o personagem na horizontal.
+Na sala principal, seis convidados olham para a personagem e
+batem palmas quando ela esta visivel. As portas ficam livres.
+No jardim final ha oito patos
+nadando em trajetorias suaves restritas ao lago, longe da ponte.
+
+ARQUIVOS
+assets/: nove cenarios finais, incluindo a praca sem bancos.
+scripts/game.gd: areas caminhaveis, portas, mensagens e interface.
+scripts/player.gd: personagem pixel art original, animado em codigo.
+scripts/guest.gd: convidados com animacao de palmas e cores variadas.
+scripts/pond_life.gd: oito patos nadando em pixel art.
+scripts/cinema_people.gd: publico sentado e casal com lanches em loop.
+scripts/plaza_people.gd: mulher com balao de fala e dois senhores.
+main.tscn: cena principal.
+
+Os cenarios sao imagens de fundo. As colisoes foram delimitadas
+manualmente nas zonas caminhaveis. Nao se trata de um TileMap:
+para mover paredes e moveis individualmente sera preciso separar
+os elementos em sprites. O personagem usa coordenada nos pes.
+
+Personalize os textos dos quadros em PAINTINGS, no game.gd.
+As regioes e portas usam coordenadas normalizadas entre 0 e 1.
+O progresso de visita e temporario; reinicia ao fechar o jogo.
+
+TESTE
+Godot --headless --path jogo-museu -- --smoke-test
+
+Referencia de execucao e exportacao:
+https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html

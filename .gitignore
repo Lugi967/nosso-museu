@@ -1,0 +1,17 @@
+/.codex/
+/.agents/
+/ferramentas/
+/previas/
+/*.png
+/*.zip
+*.log
+**/.godot/
+**/preview-*
+**/export_templates/
+**/feature_profiles/
+**/script_templates/
+**/text_editor_themes/
+.env
+.env.*
+*.pem
+*.key

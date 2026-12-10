@@ -1,0 +1,15 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+call "%~dp0ATUALIZAR.bat"
+set "MUSEU_GODOT=%~dp0ferramentas\godot\Godot_v4.5.1-stable_win64.exe"
+if not exist "%MUSEU_GODOT%" (
+  where godot >nul 2>nul
+  if errorlevel 1 (
+    echo Importe jogo-museu\project.godot no Godot 4.5.1.
+    pause
+    exit /b 1
+  )
+  set "MUSEU_GODOT=godot"
+)
+start "Godot - Nosso Museu" "%MUSEU_GODOT%" --editor --path "%~dp0jogo-museu"

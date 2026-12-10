@@ -1,0 +1,120 @@
+extends "res://scripts/tortugo_car.gd"
+## Desembarque, carinho no portao e partida; o motorista permanece no Onix.
+
+const Person = preload("res://scripts/restaurant_person.gd")
+const Heart = preload("res://scripts/heart_effect.gd")
+const STOP_AT := 7.0
+const EXIT_AT := 8.0
+const WALK_AT := 9.5
+const GATE_AT := 14.0
+const HEART_AT := 14.5
+const HEART_END := 17.5
+const LEAVE_AT := 18.0
+const END_AT := 25.0
+const STOP := Vector2(0.37,0.77)
+const GATE := Vector2(0.356,0.60)
+const MAP_SCALE := 0.80
+const CAR_SCALE := 1.30
+var woman: Node2D
+var heart: Node2D
+
+func setup(parent: Node2D) -> void:
+	woman = Person.new()
+	woman.blonde = true
+	woman.scale = Vector2.ONE/MAP_SCALE
+	parent.add_child(woman)
+	woman.set_process(false)
+	woman.hide()
+	heart = Heart.new()
+	woman.add_child(heart)
+	heart.hide()
+
+func set_room(id: String, size: Vector2) -> void:
+	visible = id == "home"
+	active = visible
+	if active:
+		map_size = size
+	_update_pose()
+	update_woman()
+
+func car_pose(time: float) -> Dictionary:
+	var at := Vector2(1.08,STOP.y)
+	if time >= LEAVE_AT:
+		var t := clampf((time-LEAVE_AT)/(END_AT-LEAVE_AT),0,1)
+		at = STOP.lerp(Vector2(-0.10,STOP.y),pow(t,1.3))
+	elif time >= STOP_AT:
+		at = STOP
+	elif time > 1.0:
+		var t := (time-1.0)/(STOP_AT-1.0)
+		at = Vector2(1.08,STOP.y).lerp(STOP,1.0-pow(1.0-t,1.5))
+	return {"at":at*map_size,"angle":PI/2.0}
+
+func woman_state(time: float) -> Dictionary:
+	var door := Vector2(STOP.x,0.715)
+	var outside := Vector2(0.395,0.695)
+	var sidewalk := Vector2(0.395,0.615)
+	var at := door
+	if time >= WALK_AT:
+		if time < 12.5:
+			at = outside.lerp(sidewalk,(time-WALK_AT)/(12.5-WALK_AT))
+		else:
+			at = sidewalk.lerp(GATE,clampf((time-12.5)/(GATE_AT-12.5),0,1))
+	elif time >= EXIT_AT:
+		at = door.lerp(outside,clampf((time-EXIT_AT)/(WALK_AT-EXIT_AT),0,1))
+	return {"at":at,"visible":time>=EXIT_AT,"walking":time>=EXIT_AT and time<GATE_AT,"heart":time>=HEART_AT and time<HEART_END}
+
+func contains_point(point: Vector2, time: float, margin: float = 0.0) -> bool:
+	var pose := car_pose(time)
+	var local := (point-Vector2(pose.at)).rotated(-float(pose.angle))
+	var pixel := map_size.y*0.0022*CAR_SCALE
+	return Rect2(Vector2(-21.5,-34)*pixel-Vector2.ONE*margin,Vector2(43,68)*pixel+Vector2.ONE*margin*2).has_point(local)
+
+func advance(delta: float, pedestrian: Vector2) -> void:
+	if not active or elapsed >= END_AT:
+		return
+	var next := minf(elapsed+delta,END_AT)
+	var moving_car := next<STOP_AT or next>=LEAVE_AT
+	if moving_car and contains_point(pedestrian,next,map_size.y*0.018):
+		return
+	var state := woman_state(next)
+	if state.walking and (state.at*map_size).distance_to(pedestrian) < map_size.y*0.03:
+		return
+	elapsed = next
+	_update_pose()
+	update_woman()
+
+func update_woman() -> void:
+	if not woman:
+		return
+	var state := woman_state(elapsed)
+	woman.visible = active and state.visible
+	woman.position = state.at*map_size
+	woman.map_size = map_size
+	woman.elapsed = elapsed
+	woman.walking = state.walking
+	# Ela se vira para o carro ao mandar o coracao.
+	woman.facing_up = state.walking or elapsed<HEART_AT
+	woman.modulate.a = clampf((elapsed-EXIT_AT)/0.4,0,1)
+	woman.queue_redraw()
+	heart.visible = woman.visible and state.heart
+	heart.position = Vector2(0,-map_size.y*0.072)
+	heart.progress = clampf((elapsed-HEART_AT)/(HEART_END-HEART_AT),0,1)
+	heart.pixel_size = map_size.y*0.0042
+	heart.modulate.a = minf(clampf((elapsed-HEART_AT)/0.25,0,1),clampf((HEART_END-elapsed)/0.4,0,1))
+	heart.queue_redraw()
+
+func _draw() -> void:
+	if sprite_regions.size() != 3:
+		return
+	var region := sprite_regions[0]
+	var size := region.size*(76.0*CAR_SCALE/maxf(region.size.x,region.size.y))
+	var pixel := map_size.y*0.0022
+	draw_set_transform(Vector2.ZERO,0,Vector2.ONE*pixel)
+	draw_texture_rect_region(car_texture,Rect2(-size/2,size),region)
+	if elapsed>STOP_AT+0.4 and elapsed<WALK_AT+0.4:
+		var opening := minf(clampf((elapsed-STOP_AT-0.4)/0.3,0,1),clampf((WALK_AT+0.4-elapsed)/0.3,0,1))
+		var hinge := Vector2(4,-size.y*0.31)
+		var tip := hinge+Vector2(10,-9*opening)
+		draw_colored_polygon(PackedVector2Array([hinge,tip,tip+Vector2(7,5),hinge+Vector2(7,4)]),Color("414a52"))
+		draw_line(tip,tip+Vector2(7,5),Color("a0a8ae"),1)
+	draw_set_transform(Vector2.ZERO)

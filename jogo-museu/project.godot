@@ -1,0 +1,22 @@
+; Abra este arquivo no Godot 4.5 ou mais recente.
+config_version=5
+
+[application]
+config/name="Nosso Museu"
+config/icon="res://assets/icone-loira.png"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.5", "GL Compatibility")
+config/description="Um passeio pelo museu das nossas histórias."
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+window/size/window_width_override=1280
+window/size/window_height_override=800
+window/stretch/mode="canvas_items"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/default_filters/use_nearest_mipmap_filter=false
+environment/defaults/default_clear_color=Color(0.025, 0.035, 0.055, 1)

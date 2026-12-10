@@ -1,0 +1,42 @@
+name: Godot
+run-name: ${{ github.event.pull_request && format('PR {0} SHA {1}', github.event.pull_request.number, github.event.pull_request.head.sha) || format('Main SHA {0}', github.sha) }}
+
+on:
+  push:
+    branches: [main]
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+# PRs rodam sem segredos, caches ou permissoes de escrita.
+permissions:
+  contents: read
+
+concurrency:
+  group: godot-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    if: github.event_name != 'pull_request_target' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout do SHA a validar
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Instalar Godot 4.5.1 oficial
+        run: |
+          curl --fail --location --retry 3 -o "$RUNNER_TEMP/godot.zip" https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
+          chmod +x "$RUNNER_TEMP/godot/Godot_v4.5.1-stable_linux.x86_64"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+      - name: Importar projeto
+        run: Godot_v4.5.1-stable_linux.x86_64 --headless --editor --path jogo-museu --import
+      - name: Smoke test
+        run: |
+          set -o pipefail
+          Godot_v4.5.1-stable_linux.x86_64 --headless --path jogo-museu -- --smoke-test 2>&1 | tee "$RUNNER_TEMP/smoke-test.log"
+          grep -q 'SMOKE_TEST_OK' "$RUNNER_TEMP/smoke-test.log"

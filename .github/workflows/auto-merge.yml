@@ -1,0 +1,59 @@
+name: Integrar PRs validados
+
+on:
+  workflow_run:
+    workflows: [Godot]
+    types: [completed]
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Nao faz checkout, nao baixa artifacts e nao executa conteudo do PR.
+      - uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const pulls = await github.paginate(github.rest.pulls.list, {
+              owner, repo, state: 'open', base: 'main', per_page: 100
+            });
+            for (const candidate of pulls) {
+              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: candidate.number });
+              if (pr.draft || pr.mergeable !== true) continue;
+              const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+                owner, repo, workflow_id: 'godot.yml', event: 'pull_request_target', per_page: 100
+              });
+              // Nome imutavel definido pelo workflow confiavel, com numero e SHA exato.
+              const matching = runs.filter(run =>
+                run.display_title === `PR ${pr.number} SHA ${pr.head.sha}`
+              ).sort((a, b) => b.id - a.id);
+              const latest = matching[0];
+              if (!latest || latest.status !== 'completed' || latest.conclusion !== 'success') {
+                core.info(`PR #${pr.number}: aguardando validacao do SHA atual.`);
+                continue;
+              }
+              try {
+                await github.rest.pulls.merge({
+                  owner, repo, pull_number: pr.number, sha: pr.head.sha, merge_method: 'squash'
+                });
+                core.info(`PR #${pr.number} integrado: ${pr.head.sha}`);
+              } catch (error) {
+                if ([405, 409, 422].includes(error.status)) {
+                  core.warning(`PR #${pr.number} aguarda resolucao: ${error.message}`);
+                } else throw error;
+              }
+            }
