@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  actions: read
+  actions: write
   contents: write
   pull-requests: write
 
@@ -35,13 +35,21 @@ jobs:
               const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: candidate.number });
               if (pr.draft || pr.mergeable !== true) continue;
               const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
-                owner, repo, workflow_id: 'godot.yml', event: 'pull_request_target', per_page: 100
+                owner, repo, workflow_id: 'godot.yml', event: 'workflow_dispatch', per_page: 100
               });
               // Nome imutavel definido pelo workflow confiavel, com numero e SHA exato.
               const matching = runs.filter(run =>
                 run.display_title === `PR ${pr.number} SHA ${pr.head.sha}`
               ).sort((a, b) => b.id - a.id);
               const latest = matching[0];
+              if (!latest) {
+                await github.rest.actions.createWorkflowDispatch({
+                  owner, repo, workflow_id: 'godot.yml', ref: 'main',
+                  inputs: { pr: String(pr.number), head_sha: pr.head.sha }
+                });
+                core.info(`PR #${pr.number}: validacao solicitada para ${pr.head.sha}.`);
+                continue;
+              }
               if (!latest || latest.status !== 'completed' || latest.conclusion !== 'success') {
                 core.info(`PR #${pr.number}: aguardando validacao do SHA atual.`);
                 continue;

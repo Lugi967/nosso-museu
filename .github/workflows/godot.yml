@@ -1,31 +1,35 @@
 name: Godot
-run-name: ${{ github.event.pull_request && format('PR {0} SHA {1}', github.event.pull_request.number, github.event.pull_request.head.sha) || format('Main SHA {0}', github.sha) }}
+run-name: ${{ inputs.pr && format('PR {0} SHA {1}', inputs.pr, inputs.head_sha) || format('Main SHA {0}', github.sha) }}
 
 on:
   push:
     branches: [main]
-  pull_request_target:
-    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      pr:
+        description: Numero do PR a validar (opcional)
+        type: string
+      head_sha:
+        description: SHA exato do PR a validar (opcional)
+        type: string
 
 # PRs rodam sem segredos, caches ou permissoes de escrita.
 permissions:
   contents: read
 
 concurrency:
-  group: godot-${{ github.event.pull_request.number || github.ref }}
+  group: godot-${{ inputs.pr || github.ref }}
   cancel-in-progress: true
 
 jobs:
   validate:
-    if: github.event_name != 'pull_request_target' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout do SHA a validar
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.head_sha || github.sha }}
           persist-credentials: false
       - name: Instalar Godot 4.5.1 oficial
         run: |

@@ -24,7 +24,7 @@ Se houver alterações locais, commits divergentes ou falha de rede, o atualizad
 
 ## Contribuir
 
-Qualquer pessoa pode fazer um fork e abrir um PR. Veja [CONTRIBUTING.md](CONTRIBUTING.md). PRs prontos, sem conflitos e que passarem na validação Godot são integrados automaticamente, sem revisão humana obrigatória. Rascunhos e testes com erro não são integrados. Os testes não substituem uma avaliação visual das mudanças.
+Qualquer pessoa pode fazer um fork e abrir um PR. Veja [CONTRIBUTING.md](CONTRIBUTING.md). PRs prontos, sem conflitos e que passarem na validação Godot são integrados automaticamente, sem revisão humana obrigatória. Uma varredura a cada 15 minutos inicia as validações (o GitHub pode atrasar horários). Rascunhos e testes com erro não são integrados. Os testes não substituem uma avaliação visual das mudanças.
 
 ## Estrutura
 
