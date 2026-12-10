@@ -1,0 +1,8 @@
+# O Godot grava estes arquivos com LF; sem isto o Git no Windows acusa mudancas locais.
+*.import text eol=lf
+*.uid text eol=lf
+*.gd text eol=lf
+*.gdshader text eol=lf
+*.tscn text eol=lf
+project.godot text eol=lf
+*.bat text eol=crlf
