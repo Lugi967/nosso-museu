@@ -1,6 +1,7 @@
 extends Node2D
 ## Onix em pixel art: chega pela direita, vira e permanece na terceira vaga.
 
+const PIXEL := preload("res://scripts/people_scale.gd").PIXEL
 const WAIT := 1.0
 const DRIVE := 5.5
 const TURN := 4.0
@@ -56,7 +57,7 @@ func _update_pose() -> void:
 	rotation = 0.0
 	queue_redraw()
 
-var car_texture: Texture2D = preload("res://assets/onix-direcoes.png")
+var car_texture: Texture2D = preload("res://assets/maps/onix.png")
 var sprite_regions: Array[Rect2] = []
 
 func _ready() -> void:
@@ -78,25 +79,26 @@ func direction_frame(time: float) -> int:
 func _draw() -> void:
 	if sprite_regions.size() != 3:
 		return
-	var pixel := map_size.y*0.0022
 	var frame := direction_frame(elapsed)
 	var region := sprite_regions[frame]
-	# O tamanho maior e as vistas proprias mantem o carro em pe na estrada.
-	var size := region.size * (76.0/maxf(region.size.x,region.size.y))
-	draw_set_transform(Vector2.ZERO,0,Vector2.ONE*pixel)
-	draw_texture_rect_region(car_texture,Rect2(-size/2.0,size),region)
+	var size := region.size
+	draw_set_transform(Vector2.ZERO,0,Vector2(PIXEL,PIXEL*0.3))
+	draw_circle(Vector2(0,size.y*(1.0 if frame == 2 else 1.45)),size.x*0.52,Color(0.05,0.03,0.08,0.34))
+	# De frente o carro é mais alto: sobe um pouco para a placa caber na vaga.
+	draw_set_transform(Vector2(0,-9*PIXEL if frame == 2 else 0),0,Vector2.ONE*PIXEL)
+	draw_texture_rect_region(car_texture,Rect2((-size/2.0).round(),size),region)
 	# Portas dianteiras abrem para os dois passageiros depois da parada.
 	if elapsed > PARKED+0.4 and elapsed < PARKED+3.0:
 		var opening := minf(clampf((elapsed-PARKED-0.4)/0.4,0,1),clampf((PARKED+3.0-elapsed)/0.4,0,1))
 		for side in [-1.0,1.0]:
-			var hinge := Vector2(side*size.x*0.40,2)
-			var edge := hinge+Vector2(side*10.0*opening,-7.0)
-			var panel := PackedVector2Array([hinge,edge,edge+Vector2(0,9),hinge+Vector2(0,8)])
-			draw_colored_polygon(panel,Color("414a52"))
-			draw_line(edge,edge+Vector2(0,9),Color("a0a8ae"),1)
+			var wide := roundf(10.0*opening)
+			var left: float = side*19.0-(wide if side < 0 else 0.0)
+			draw_rect(Rect2(left,-8,wide,19),Color("0a0a10"))
+			draw_rect(Rect2(left+1,-7,maxf(wide-2,0),6),Color("42445a"))
+			draw_rect(Rect2(left+1,0,maxf(wide-2,0),10),Color("22222d"))
 	# Pisca a seta durante a curva e apaga ao terminar.
 	if elapsed > WAIT+DRIVE-1.0 and elapsed < PARKED and fmod(elapsed,0.7) < 0.35:
-		var indicator := Vector2(-size.x*0.42,size.y*0.27)
+		var indicator := Vector2(-size.x*0.42,size.y*0.12)
 		if frame == 0:
 			indicator = Vector2(-size.x*0.46,size.y*0.12)
 		draw_rect(Rect2(indicator,Vector2(3,2)),Color("ffbc43"))

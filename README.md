@@ -2,6 +2,19 @@
 
 Um presente de 3 anos de namoro: um passeio pelas nossas histórias, feito em **Godot 4.5.1**, com cenários, fotos, personagens e lembranças pessoais.
 
+## Como está
+
+![Passeio pelo museu](docs/visual/passeio.webp)
+
+[Vídeo completo do passeio](docs/visual/passeio.mp4)
+
+| | | |
+| --- | --- | --- |
+| ![Floresta](docs/visual/forest.jpg)<br>Floresta | ![Entrada do museu](docs/visual/hall.jpg)<br>Entrada do museu | ![Jardim](docs/visual/garden.jpg)<br>Jardim |
+| ![Sala de jogos](docs/visual/gaming.jpg)<br>Sala de jogos | ![Biblioteca](docs/visual/library.jpg)<br>Biblioteca | ![Praça do laguinho](docs/visual/plaza.jpg)<br>Praça do laguinho |
+| ![Cinema](docs/visual/cinema.jpg)<br>Cinema | ![Corredor do cinema](docs/visual/cinema_hall.jpg)<br>Corredor do cinema | ![Sala de exibição](docs/visual/theater.jpg)<br>Sala de exibição |
+| ![Tortugo](docs/visual/tortugo.jpg)<br>Tortugo | ![Restaurante](docs/visual/restaurant.jpg)<br>Restaurante | ![A casa amarela](docs/visual/home.jpg)<br>A casa amarela |
+
 ## Jogar e editar
 
 1. Instale o [Godot 4.5.1 Standard](https://godotengine.org/download/archive/4.5.1-stable/) (não precisa de .NET) e o [Git](https://git-scm.com/downloads).
@@ -12,7 +25,7 @@ Um presente de 3 anos de namoro: um passeio pelas nossas histórias, feito em **
    ```
 3. Importe `jogo-museu/project.godot` no Godot e pressione **F5**.
 
-No Windows, `JOGAR.bat` abre o jogo e `ABRIR-NO-GODOT.bat` abre o editor. Eles procuram o Godot em `ferramentas/godot/Godot_v4.5.1-stable_win64.exe` ou pelo comando `godot` no PATH. O executável do Godot não faz parte deste repositório.
+No Windows, `JOGAR.bat` atualiza, prepara as imagens e abre o jogo, e `ABRIR-NO-GODOT.bat` abre o editor. Eles procuram o Godot em `ferramentas/godot/Godot_v4.5.1-stable_win64.exe` ou pelo comando `godot` no PATH. O executável do Godot não faz parte deste repositório.
 
 **Controles:** WASD/setas para andar, Shift para correr, E/Enter para interagir, Esc para fechar mensagens, H para ajuda e F11 para tela cheia.
 
@@ -33,9 +46,12 @@ Qualquer pessoa pode fazer um fork e abrir um PR. Veja [CONTRIBUTING.md](CONTRIB
 - `jogo-museu/scripts/`: lógica, personagens, movimentação e interações.
 - `jogo-museu/assets/`: cenários, fotos e ícone.
 - `jogo-museu/LEIA-ME.txt`: detalhes do roteiro e dos mapas.
+- `arte/`: scripts Python que geram os cenários e personagens.
+- `docs/GUIA-DO-PROJETO.md`: como a arte e o código funcionam, para continuar o jogo.
+- `docs/PUBLICAR-NA-WEB.md`: como colocar o jogo no navegador.
 - `.github/workflows/`: validação Godot e integração automática.
 
-Os cenários são imagens de fundo com regiões caminháveis definidas em código; não são TileMaps. As fotos e lembranças pessoais fazem parte do presente. Não há licença geral de reutilização das fotos ou dos demais assets.
+Os cenários são imagens de fundo com peças soltas ordenadas por profundidade, luz com relevo e regiões caminháveis definidas em código; não são TileMaps. As fotos e lembranças pessoais fazem parte do presente. Não há licença geral de reutilização das fotos ou dos demais assets.
 
 ## Validar
 

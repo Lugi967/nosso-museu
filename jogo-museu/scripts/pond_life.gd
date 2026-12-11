@@ -38,7 +38,7 @@ func _rect(x: float,y: float,w: float,h: float,color: String) -> void:
 	draw_rect(Rect2(x,y,w,h),Color(color))
 
 func _draw() -> void:
-	var pixel := map_size.y*0.0031
+	var pixel := preload("res://scripts/people_scale.gd").PIXEL
 	for i in range(DUCK_ROUTES.size()):
 		var center := duck_position(i,elapsed)
 		var next := duck_position(i,elapsed+0.1)
